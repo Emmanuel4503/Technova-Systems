@@ -1,7 +1,7 @@
-// In-memory storage for demo purposes (swap for a database later)
+
 const submissions = [];
 
-// Handles new form submissions
+
 const submitForm = (req, res) => {
   const { fullName, email, phone, company, subject, message } = req.body;
 
@@ -34,7 +34,7 @@ const submitForm = (req, res) => {
   });
 };
 
-// Returns all submissions (handy for testing in the browser/Postman)
+
 const getSubmissions = (req, res) => {
   return res.status(200).json({
     success: true,
