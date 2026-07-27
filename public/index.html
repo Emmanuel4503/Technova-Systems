@@ -156,6 +156,48 @@
     color: #b42323;
     border: 1px solid #f3c6c6;
   }
+
+  #responsePanel {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: var(--blue-light);
+    border: 1px solid #cfe0fb;
+  }
+
+  #responsePanel.show {
+    display: block;
+  }
+
+  #responsePanel h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue-deep);
+  }
+
+  #responsePanel dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    row-gap: 6px;
+    column-gap: 10px;
+  }
+
+  #responsePanel dt {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  #responsePanel dd {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text);
+    word-break: break-word;
+  }
 </style>
 </head>
 <body>
@@ -202,6 +244,11 @@
       <button type="submit" id="submitBtn">Send Message</button>
 
       <div id="statusMsg"></div>
+
+      <div id="responsePanel">
+        <h3>Submission Received</h3>
+        <dl id="responseFields"></dl>
+      </div>
     </form>
   </div>
 
@@ -209,6 +256,34 @@
     const form = document.getElementById("contactForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
+    const responsePanel = document.getElementById("responsePanel");
+    const responseFields = document.getElementById("responseFields");
+
+    const FIELD_LABELS = {
+      id: "ID",
+      fullName: "Name",
+      email: "Email",
+      phone: "Phone",
+      company: "Company",
+      subject: "Subject",
+      message: "Message",
+      submittedAt: "Sent At",
+    };
+
+    function renderResponse(data) {
+      responseFields.innerHTML = "";
+      Object.entries(data).forEach(([key, value]) => {
+        if (!value) return;
+        const dt = document.createElement("dt");
+        dt.textContent = FIELD_LABELS[key] || key;
+        const dd = document.createElement("dd");
+        dd.textContent =
+          key === "submittedAt" ? new Date(value).toLocaleString() : value;
+        responseFields.appendChild(dt);
+        responseFields.appendChild(dd);
+      });
+      responsePanel.classList.add("show");
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -226,6 +301,7 @@
       submitBtn.textContent = "Sending...";
       statusMsg.className = "";
       statusMsg.textContent = "";
+      responsePanel.classList.remove("show");
 
       try {
         const res = await fetch("https://technova-systems.onrender.com/api/form", {
@@ -239,6 +315,7 @@
         if (res.ok && data.success) {
           statusMsg.className = "success";
           statusMsg.textContent = data.message || "Message sent successfully!";
+          if (data.data) renderResponse(data.data);
           form.reset();
         } else {
           statusMsg.className = "error";
